@@ -1,112 +1,133 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>简易交友网</title>
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      font-family: system-ui;
-    }
-    body {
-      background: #f5f5f5;
-      max-width: 400px;
-      margin: 0 auto;
-      padding: 20px;
-    }
-    .card {
-      background: white;
-      padding: 15px;
-      border-radius: 12px;
-      margin-bottom: 10px;
-      box-shadow: 0 1px 3px #0001;
-    }
-    .title {
-      font-size: 18px;
-      font-weight: bold;
-      margin-bottom: 10px;
-    }
-    .user {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 8px;
-    }
-    .avatar {
-      width: 40px;
-      height: 40px;
-      background: #0066ff;
-      color: white;
-      border-radius: 50%;
-      display: grid;
-      place-items: center;
-      font-weight: bold;
-    }
-    .chat {
-      height: 200px;
-      background: #f9f9f9;
-      border-radius: 8px;
-      padding: 10px;
-      overflow-y: auto;
-      margin: 10px 0;
-    }
-    .msg {
-      padding: 6px 10px;
-      background: #eef;
-      border-radius: 6px;
-      margin-bottom: 6px;
-      max-width: 70%;
-    }
-    .btn {
-      background: #0066ff;
-      color: white;
-      border: none;
-      padding: 8px 12px;
-      border-radius: 6px;
-      cursor: pointer;
-    }
-  </style>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>简约交友网</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
+body{background:#f4f7fa;max-width:450px;margin:0 auto;padding:16px}
+.page{display:none}
+.active{display:block}
+.header{background:#4e7cf7;color:white;padding:14px;border-radius:12px;text-align:center;font-weight:bold;margin-bottom:12px}
+.card{background:white;border-radius:12px;padding:16px;margin-bottom:12px;box-shadow:0 2px 8px #0001}
+input{width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;margin-bottom:10px}
+.btn{width:100%;background:#4e7cf7;color:white;border:none;padding:12px;border-radius:8px;font-weight:bold;margin-top:6px}
+.user{display:flex;align-items:center;gap:10px;padding:8px 0}
+.avatar{width:44px;height:44px;background:#4e7cf7;color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold}
+.chat{height:380px;background:#f9fafc;border-radius:8px;padding:12px;overflow-y:auto}
+.msg{padding:8px 12px;border-radius:10px;margin-bottom:8px;max-width:75%}
+.left{background:#eef4ff}
+.right{background:#4e7cf7;color:white;margin-left:auto}
+</style>
 </head>
-
 <body>
+
+<!-- 登录页 -->
+<div id="login" class="page active">
+  <div class="header">登录</div>
   <div class="card">
-    <div class="title">简易交友网</div>
-    <div class="user">
-      <div class="avatar">我</div>
-      <div>当前用户</div>
+    <input id="login_user" placeholder="用户名">
+    <input id="login_pwd" type="password" placeholder="密码">
+    <button class="btn" onclick="login()">登录</button>
+    <button class="btn" onclick="go('reg')" style="background:#888;margin-top:10px">去注册</button>
+  </div>
+</div>
+
+<!-- 注册页 -->
+<div id="reg" class="page">
+  <div class="header">注册</div>
+  <div class="card">
+    <input id="reg_user" placeholder="用户名">
+    <input id="reg_pwd" type="password" placeholder="密码">
+    <button class="btn" onclick="reg()">注册</button>
+    <button class="btn" onclick="go('login')" style="background:#888;margin-top:10px">返回登录</button>
+  </div>
+</div>
+
+<!-- 首页 -->
+<div id="home" class="page">
+  <div class="header">简约交友网</div>
+  <div class="card">
+    <div class="user" onclick="openChat('小明')">
+      <div class="avatar">明</div>
+      <div>小明</div>
+    </div>
+    <div class="user" onclick="openChat('小琳')">
+      <div class="avatar">琳</div>
+      <div>小琳</div>
+    </div>
+    <div class="user" onclick="openChat('朋友')">
+      <div class="avatar">友</div>
+      <div>在线好友</div>
     </div>
   </div>
+</div>
 
-  <div class="card">
-    <div class="title">推荐好友</div>
-    <div class="user">
-      <div class="avatar">A</div>
-      <div>小宇 - 同城交友</div>
-      <button class="btn">聊天</button>
-    </div>
-    <div class="user">
-      <div class="avatar">B</div>
-      <div>小琳 - 喜欢电影</div>
-      <button class="btn">聊天</button>
-    </div>
-  </div>
+<!-- 聊天页 -->
+<div id="chat" class="page">
+  <div class="header" id="chat_title">聊天</div>
+  <div class="chat" id="chat_box"></div>
+  <input id="chat_input" placeholder="输入消息...">
+  <button class="btn" onclick="send()">发送</button>
+  <button class="btn" onclick="go('home')" style="background:#888;margin-top:10px">返回</button>
+</div>
 
-  <div class="card">
-    <div class="title">在线聊天</div>
-    <div class="chat" id="chat">
-      <div class="msg">你好呀～</div>
-      <div class="msg" style="background:#def; margin-left:auto">嗨！</div>
-    </div>
-    <input type="text" placeholder="输入消息..." style="width:100%; padding:8px; margin-bottom:6px; border:1px solid #ddd; border-radius:6px">
-    <button class="btn">发送</button>
-  </div>
+<script>
+let user = localStorage.getItem("user");
+if(user) go("home");
 
-  <script>
-    // 这里可以让 Minimax 做智能回复
-    console.log("Minimax 可接入AI聊天");
-  </script>
+function go(p){
+  document.querySelectorAll(".page").forEach(e=>e.classList.remove("active"));
+  document.getElementById(p).classList.add("active");
+}
+
+function reg(){
+  let u = document.getElementById("reg_user").value;
+  let p = document.getElementById("reg_pwd").value;
+  if(!u||!p)return alert("请填写");
+  localStorage.setItem("user",u);
+  localStorage.setItem("pwd",p);
+  alert("注册成功");
+  go("login");
+}
+
+function login(){
+  let u = document.getElementById("login_user").value;
+  let p = document.getElementById("login_pwd").value;
+  let user = localStorage.getItem("user");
+  let pwd = localStorage.getItem("pwd");
+  if(u==user&&p==pwd){
+    go("home");
+  }else{
+    alert("账号或密码错误");
+  }
+}
+
+let to = "";
+function openChat(name){
+  to=name;
+  document.getElementById("chat_title").innerText=name;
+  document.getElementById("chat_box").innerHTML="";
+  go("chat");
+}
+
+function send(){
+  let i = document.getElementById("chat_input");
+  let t = i.value.trim();
+  if(!t)return;
+  addMsg(t,true);
+  i.value="";
+  setTimeout(()=>addMsg(to+"：收到啦",false),800);
+}
+
+function addMsg(text,isMe){
+  let d = document.createElement("div");
+  d.className="msg "+(isMe?"right":"left");
+  d.innerText=text;
+  document.getElementById("chat_box").appendChild(d);
+  document.getElementById("chat_box").scrollTop=9999;
+}
+</script>
 </body>
 </html>
